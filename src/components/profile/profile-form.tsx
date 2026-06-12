@@ -4,6 +4,7 @@
 import { useActionState, useState } from "react";
 
 import { updateProfile } from "@/lib/actions/profile";
+import { ImageUploadField } from "@/components/media/image-upload-field";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -27,13 +28,14 @@ export function ProfileForm({
         {/* Поля — слева */}
         <div className="flex-1 space-y-5">
           <div className="space-y-2">
-            <Label htmlFor="image">Аватар (URL изображения)</Label>
-            <Input
-              id="image"
-              name="image"
-              placeholder="https://…"
+            <Label>Аватар</Label>
+            <input type="hidden" name="image" value={image} />
+            <ImageUploadField
               value={image}
-              onChange={(e) => setImage(e.target.value)}
+              onChange={setImage}
+              endpoint="/api/profile/avatar"
+              round
+              showPreview={false}
             />
           </div>
 

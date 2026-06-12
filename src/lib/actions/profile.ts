@@ -15,7 +15,14 @@ export type ActionResult = { ok?: true; error?: string };
 
 const profileSchema = z.object({
   name: z.string().trim().min(1, "Укажите имя").max(120),
-  image: z.string().trim().max(2048).url("Некорректный URL").or(z.literal("")),
+  // Абсолютный URL или относительный путь загруженного файла (/uploads/…).
+  image: z
+    .string()
+    .trim()
+    .max(2048)
+    .refine((v) => v === "" || /^https?:\/\//.test(v) || v.startsWith("/"), {
+      message: "Некорректный URL",
+    }),
 });
 
 /** Обновление имени и аватарки (URL) текущего пользователя. */

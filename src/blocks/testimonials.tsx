@@ -1,4 +1,5 @@
 /* eslint-disable @next/next/no-img-element */
+import { imageField } from "./fields/image-field";
 import type { BlockDefinition } from "./types";
 
 export type Testimonial = { photo: string; name: string; quote: string };
@@ -59,7 +60,7 @@ export const testimonialsBlock: BlockDefinition = {
         label: "Отзывы",
         getItemSummary: (i: Testimonial) => i?.name || "Отзыв",
         arrayFields: {
-          photo: { type: "text", label: "Фото (URL)" },
+          photo: imageField("Фото"),
           name: { type: "text", label: "Имя" },
           quote: { type: "textarea", label: "Цитата" },
         },

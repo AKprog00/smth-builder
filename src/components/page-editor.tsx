@@ -9,6 +9,7 @@ import { puckConfig } from "@/blocks/registry";
 import { savePageContent } from "@/lib/actions/pages";
 import { publishSite } from "@/lib/actions/publish";
 import { DesignScope } from "@/components/design-scope";
+import { SiteProvider } from "@/components/site-context";
 import type { PageContent, SiteDesign } from "@/lib/types";
 
 type Props = {
@@ -79,7 +80,8 @@ export function PageEditor({
 
   return (
     <DesignScope design={design} className="h-full">
-      <Puck
+      <SiteProvider siteId={siteId}>
+        <Puck
         config={puckConfig}
         data={initialData}
         onChange={(data) => {
@@ -128,7 +130,8 @@ export function PageEditor({
             </div>
           ),
         }}
-      />
+        />
+      </SiteProvider>
     </DesignScope>
   );
 }

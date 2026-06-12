@@ -1,5 +1,6 @@
 import { cn } from "@/lib/utils";
 
+import { imageField } from "./fields/image-field";
 import type { BlockDefinition } from "./types";
 
 export type HeroProps = {
@@ -99,7 +100,7 @@ export const heroBlock: BlockDefinition = {
           { label: "Изображение", value: "image" },
         ],
       },
-      backgroundImage: { type: "text", label: "URL фонового изображения" },
+      backgroundImage: imageField("Фоновое изображение"),
     },
     defaultProps: {
       title: "Заголовок вашего лендинга",

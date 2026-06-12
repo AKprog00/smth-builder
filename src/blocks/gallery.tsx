@@ -1,6 +1,7 @@
 /* eslint-disable @next/next/no-img-element */
 import { cn } from "@/lib/utils";
 
+import { imageField } from "./fields/image-field";
 import type { BlockDefinition } from "./types";
 
 export type GalleryImage = { url: string; alt: string; caption: string };
@@ -79,7 +80,7 @@ export const galleryBlock: BlockDefinition = {
         getItemSummary: (item: GalleryImage, i) =>
           item?.caption || item?.alt || `Изображение ${(i ?? 0) + 1}`,
         arrayFields: {
-          url: { type: "text", label: "URL" },
+          url: imageField("Изображение"),
           alt: { type: "text", label: "Alt-текст" },
           caption: { type: "text", label: "Подпись" },
         },

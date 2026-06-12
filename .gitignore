@@ -43,3 +43,6 @@ Thumbs.db
 
 # TypeScript
 *.tsbuildinfo
+
+# Локально загруженные медиа (local storage-драйвер)
+/public/uploads/
