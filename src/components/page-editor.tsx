@@ -15,9 +15,17 @@ type Props = {
   siteName: string;
   initialData: Data;
   design: SiteDesign;
+  /** Может ли пользователь менять схематику (набор/порядок блоков). */
+  canManageSchema: boolean;
 };
 
-export function PageEditor({ pageId, siteName, initialData, design }: Props) {
+export function PageEditor({
+  pageId,
+  siteName,
+  initialData,
+  design,
+  canManageSchema,
+}: Props) {
   const router = useRouter();
   const [status, setStatus] = useState<"idle" | "saving" | "saved">("idle");
 
@@ -35,6 +43,14 @@ export function PageEditor({ pageId, siteName, initialData, design }: Props) {
         data={initialData}
         onPublish={save}
         iframe={{ enabled: false }}
+        // Редактор без права schema:manage правит только содержимое:
+        // нельзя добавлять, перемещать, дублировать и удалять блоки (ТЗ §3).
+        permissions={{
+          drag: canManageSchema,
+          insert: canManageSchema,
+          delete: canManageSchema,
+          duplicate: canManageSchema,
+        }}
         overrides={{
         headerActions: ({ children }) => (
           <>

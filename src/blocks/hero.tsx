@@ -22,21 +22,23 @@ export function HeroView({
   background,
   backgroundImage,
 }: HeroProps) {
-  const useImage = background === "image" && backgroundImage;
+  const hasImage = background === "image" && Boolean(backgroundImage);
   const bgClass = {
     surface: "bg-background text-foreground",
     primary: "bg-primary text-primary-foreground",
     muted: "bg-muted text-foreground",
-    image: "bg-foreground text-background",
+    // Режим «изображение»: при наличии картинки — белый текст поверх фото,
+    // без картинки — приглушённый фон (а не чёрный экран).
+    image: hasImage ? "text-white" : "bg-muted text-foreground",
   }[background];
 
   return (
     <section
       className={cn("relative px-6 py-24 md:py-32", bgClass)}
       style={
-        useImage
+        hasImage
           ? {
-              backgroundImage: `linear-gradient(rgba(0,0,0,0.45),rgba(0,0,0,0.45)), url(${backgroundImage})`,
+              backgroundImage: `linear-gradient(rgba(0,0,0,0.4),rgba(0,0,0,0.4)), url("${backgroundImage}")`,
               backgroundSize: "cover",
               backgroundPosition: "center",
             }
@@ -57,7 +59,7 @@ export function HeroView({
           <a
             href={ctaHref || "#"}
             className="inline-flex h-11 items-center justify-center rounded-[var(--radius)] bg-primary px-6 font-medium text-primary-foreground transition-opacity hover:opacity-90 data-[on-image=true]:bg-background data-[on-image=true]:text-foreground"
-            data-on-image={useImage ? "true" : undefined}
+            data-on-image={hasImage ? "true" : undefined}
           >
             {ctaText}
           </a>

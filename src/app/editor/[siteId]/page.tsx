@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 
 import { getHomePage, getSiteById } from "@/lib/actions/sites";
 import { requirePermission } from "@/lib/auth-guards";
+import { can } from "@/lib/rbac";
 import { PageEditor } from "@/components/page-editor";
 
 export default async function EditorPage({
@@ -10,7 +11,7 @@ export default async function EditorPage({
 }: {
   params: Promise<{ siteId: string }>;
 }) {
-  await requirePermission("content:edit");
+  const user = await requirePermission("content:edit");
   const { siteId } = await params;
 
   const site = await getSiteById(siteId);
@@ -25,6 +26,7 @@ export default async function EditorPage({
         siteName={site.name}
         initialData={page.content as unknown as Data}
         design={site.design}
+        canManageSchema={can(user.role, "schema:manage")}
       />
     </div>
   );
