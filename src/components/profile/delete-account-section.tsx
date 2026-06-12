@@ -22,7 +22,12 @@ export function DeleteAccountSection() {
   }
 
   return (
-    <Button variant="destructive" onClick={onDelete} disabled={pending}>
+    <Button
+      variant="destructive"
+      onClick={onDelete}
+      disabled={pending}
+      className="h-10 px-6"
+    >
       {pending ? "Удаление…" : "Удалить аккаунт"}
     </Button>
   );

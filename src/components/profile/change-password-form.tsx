@@ -12,7 +12,7 @@ export function ChangePasswordForm() {
 
   return (
     <form action={action} className="space-y-4">
-      <div className="space-y-1">
+      <div className="space-y-2">
         <Label htmlFor="currentPassword">Текущий пароль</Label>
         <Input
           id="currentPassword"
@@ -22,7 +22,7 @@ export function ChangePasswordForm() {
           required
         />
       </div>
-      <div className="space-y-1">
+      <div className="space-y-2">
         <Label htmlFor="newPassword">Новый пароль</Label>
         <Input
           id="newPassword"
@@ -35,7 +35,7 @@ export function ChangePasswordForm() {
       </div>
       {state?.error && <p className="text-sm text-destructive">{state.error}</p>}
       {state?.ok && <p className="text-sm text-muted-foreground">Пароль обновлён ✓</p>}
-      <Button type="submit" disabled={pending}>
+      <Button type="submit" disabled={pending} className="h-10 px-6">
         {pending ? "Сохранение…" : "Сменить пароль"}
       </Button>
     </form>

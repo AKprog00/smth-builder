@@ -39,7 +39,7 @@ export function ForcedPasswordChange() {
         </CardHeader>
         <form action={action}>
           <CardContent className="space-y-4">
-            <div className="space-y-1">
+            <div className="space-y-2">
               <Label htmlFor="newPassword">Новый пароль</Label>
               <Input
                 id="newPassword"
@@ -58,7 +58,11 @@ export function ForcedPasswordChange() {
                 Пароль изменён, выполняется выход…
               </p>
             )}
-            <Button type="submit" className="w-full" disabled={pending || state?.ok}>
+            <Button
+              type="submit"
+              className="h-10 w-full"
+              disabled={pending || state?.ok}
+            >
               {pending ? "Сохранение…" : "Сохранить и войти заново"}
             </Button>
           </CardContent>
