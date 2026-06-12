@@ -1,3 +1,4 @@
+import { WIDTH_FIELD_OPTIONS } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 import type { BlockDefinition } from "./types";
@@ -63,6 +64,7 @@ export const featuresBlock: BlockDefinition = {
         },
         defaultItemProps: { icon: "✨", title: "Преимущество", text: "Описание." },
       },
+      width: { type: "select", label: "Ширина", options: WIDTH_FIELD_OPTIONS },
     },
     defaultProps: {
       heading: "Почему мы",
@@ -72,6 +74,7 @@ export const featuresBlock: BlockDefinition = {
         { icon: "🎨", title: "Гибко", text: "Темы и блоки под вас." },
         { icon: "🔒", title: "Надёжно", text: "Роли и права доступа." },
       ],
+      width: "full",
     },
     render: (props) => <FeaturesView {...(props as unknown as FeaturesProps)} />,
   },
