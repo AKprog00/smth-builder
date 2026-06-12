@@ -7,15 +7,17 @@ import { useState } from "react";
 
 import { puckConfig } from "@/blocks/registry";
 import { savePageContent } from "@/lib/actions/pages";
-import type { PageContent } from "@/lib/types";
+import { DesignScope } from "@/components/design-scope";
+import type { PageContent, SiteDesign } from "@/lib/types";
 
 type Props = {
   pageId: string;
   siteName: string;
   initialData: Data;
+  design: SiteDesign;
 };
 
-export function PageEditor({ pageId, siteName, initialData }: Props) {
+export function PageEditor({ pageId, siteName, initialData, design }: Props) {
   const router = useRouter();
   const [status, setStatus] = useState<"idle" | "saving" | "saved">("idle");
 
@@ -27,11 +29,13 @@ export function PageEditor({ pageId, siteName, initialData }: Props) {
   }
 
   return (
-    <Puck
-      config={puckConfig}
-      data={initialData}
-      onPublish={save}
-      overrides={{
+    <DesignScope design={design} className="h-full">
+      <Puck
+        config={puckConfig}
+        data={initialData}
+        onPublish={save}
+        iframe={{ enabled: false }}
+        overrides={{
         headerActions: ({ children }) => (
           <>
             <span className="self-center text-sm text-[var(--puck-color-grey-05)]">
@@ -50,8 +54,9 @@ export function PageEditor({ pageId, siteName, initialData }: Props) {
             </button>
             {children}
           </>
-        ),
-      }}
-    />
+          ),
+        }}
+      />
+    </DesignScope>
   );
 }

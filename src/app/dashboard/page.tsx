@@ -10,6 +10,7 @@ export default async function DashboardPage() {
   const user = (await getCurrentUser())!;
   const sites = await listSites(user.role);
   const canCreate = can(user.role, "schema:manage");
+  const canDesign = can(user.role, "design:manage");
 
   return (
     <div className="mx-auto max-w-3xl space-y-8">
@@ -48,9 +49,20 @@ export default async function DashboardPage() {
                     {site.status === "published" ? "опубликован" : "черновик"}
                   </p>
                 </div>
-                <Button render={<Link href={`/editor/${site.id}`} />} size="sm">
-                  Открыть редактор
-                </Button>
+                <div className="flex shrink-0 gap-2">
+                  {canDesign && (
+                    <Button
+                      render={<Link href={`/dashboard/sites/${site.id}/design`} />}
+                      size="sm"
+                      variant="outline"
+                    >
+                      Дизайн
+                    </Button>
+                  )}
+                  <Button render={<Link href={`/editor/${site.id}`} />} size="sm">
+                    Редактор
+                  </Button>
+                </div>
               </div>
             ))}
           </div>

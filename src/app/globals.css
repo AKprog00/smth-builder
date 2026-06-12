@@ -128,3 +128,9 @@
     @apply font-sans;
   }
 }
+
+/* Стилистика (пресет) применяется к заголовкам блоков внутри дизайн-скоупа. */
+[data-design-scope] :is(h1, h2, h3) {
+  font-weight: var(--heading-weight, 600);
+  letter-spacing: var(--heading-tracking, normal);
+}

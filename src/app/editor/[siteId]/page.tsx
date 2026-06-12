@@ -24,6 +24,7 @@ export default async function EditorPage({
         pageId={page.id}
         siteName={site.name}
         initialData={page.content as unknown as Data}
+        design={site.design}
       />
     </div>
   );
