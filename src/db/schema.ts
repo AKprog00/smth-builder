@@ -40,6 +40,8 @@ export const users = pgTable("users", {
   image: text("image"),
   /** Хеш пароля для Credentials-провайдера (bcrypt). */
   passwordHash: text("password_hash"),
+  /** Требовать смену пароля при следующем входе (после сброса админом). */
+  mustChangePassword: boolean("must_change_password").notNull().default(false),
   role: userRole("role").notNull().default("viewer"),
   createdAt: timestamp("created_at", { mode: "date" }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { mode: "date" }).notNull().defaultNow(),

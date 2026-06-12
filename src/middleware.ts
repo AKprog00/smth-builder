@@ -38,13 +38,20 @@ export default auth((req) => {
   const isProtected =
     pathname.startsWith("/dashboard") ||
     pathname.startsWith("/editor") ||
-    pathname.startsWith("/preview");
+    pathname.startsWith("/preview") ||
+    pathname.startsWith("/profile");
 
   if (isProtected && !isLoggedIn) {
     const url = new URL("/login", nextUrl.origin);
     url.searchParams.set("callbackUrl", nextUrl.href);
     return NextResponse.redirect(url);
   }
+
+  // Принудительная смена пароля: пока флаг стоит, пускаем только на /profile.
+  if (isLoggedIn && user!.mustChangePassword && pathname !== "/profile") {
+    return NextResponse.redirect(new URL("/profile", nextUrl));
+  }
+
   if (isProtected && isLoggedIn) {
     const role = user!.role;
     if (pathname.startsWith("/dashboard/users") && role !== "admin") {

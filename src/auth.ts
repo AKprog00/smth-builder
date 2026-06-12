@@ -49,6 +49,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           email: user.email,
           image: user.image,
           role: user.role,
+          mustChangePassword: user.mustChangePassword,
         };
       },
     }),
@@ -57,10 +58,11 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     ...authConfig.callbacks,
     // session-callback наследуется из authConfig (нужен и в middleware).
     jwt({ token, user }) {
-      // При входе обогащаем токен id и ролью.
+      // При входе обогащаем токен id, ролью и флагом смены пароля.
       if (user) {
         token.id = user.id as string;
         token.role = user.role;
+        token.mustChangePassword = user.mustChangePassword ?? false;
       }
       return token;
     },
