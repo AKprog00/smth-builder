@@ -19,13 +19,19 @@ export const authConfig = {
       const isLoggedIn = !!auth?.user;
       const { pathname } = nextUrl;
 
-      const isDashboard = pathname.startsWith("/dashboard");
+      const isProtected =
+        pathname.startsWith("/dashboard") || pathname.startsWith("/editor");
       const isAdminArea = pathname.startsWith("/dashboard/users");
 
-      if (isDashboard) {
+      if (isProtected) {
         if (!isLoggedIn) return false; // → редирект на signIn
+        const role = auth!.user.role;
         // Раздел управления пользователями — только админ.
-        if (isAdminArea && auth!.user.role !== "admin") {
+        if (isAdminArea && role !== "admin") {
+          return Response.redirect(new URL("/dashboard", nextUrl));
+        }
+        // Редактор блоков — только тем, кто правит контент (не viewer).
+        if (pathname.startsWith("/editor") && role === "viewer") {
           return Response.redirect(new URL("/dashboard", nextUrl));
         }
         return true;

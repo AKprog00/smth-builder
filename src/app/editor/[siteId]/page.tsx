@@ -1,0 +1,30 @@
+import type { Data } from "@measured/puck";
+import { notFound } from "next/navigation";
+
+import { getHomePage, getSiteById } from "@/lib/actions/sites";
+import { requirePermission } from "@/lib/auth-guards";
+import { PageEditor } from "@/components/page-editor";
+
+export default async function EditorPage({
+  params,
+}: {
+  params: Promise<{ siteId: string }>;
+}) {
+  await requirePermission("content:edit");
+  const { siteId } = await params;
+
+  const site = await getSiteById(siteId);
+  if (!site) notFound();
+  const page = await getHomePage(siteId);
+  if (!page) notFound();
+
+  return (
+    <div className="h-screen">
+      <PageEditor
+        pageId={page.id}
+        siteName={site.name}
+        initialData={page.content as unknown as Data}
+      />
+    </div>
+  );
+}

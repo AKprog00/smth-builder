@@ -1,32 +1,61 @@
+import Link from "next/link";
+
+import { listSites } from "@/lib/actions/sites";
 import { getCurrentUser } from "@/lib/auth-guards";
 import { can } from "@/lib/rbac";
+import { CreateSiteForm } from "@/components/create-site-form";
+import { Button } from "@/components/ui/button";
 
 export default async function DashboardPage() {
   const user = (await getCurrentUser())!;
+  const sites = await listSites(user.role);
+  const canCreate = can(user.role, "schema:manage");
 
   return (
-    <div className="mx-auto max-w-3xl space-y-6">
+    <div className="mx-auto max-w-3xl space-y-8">
       <div>
-        <h1 className="text-2xl font-semibold">Дашборд</h1>
+        <h1 className="text-2xl font-semibold">Сайты</h1>
         <p className="text-muted-foreground">
           Добро пожаловать, {user.name ?? user.email}.
         </p>
       </div>
 
-      <div className="rounded-lg border border-border p-4">
-        <h2 className="mb-2 font-medium">Ваши права</h2>
-        <ul className="space-y-1 text-sm text-muted-foreground">
-          <li>Правка содержимого блоков: {can(user.role, "content:edit") ? "да" : "нет"}</li>
-          <li>Смена схематики: {can(user.role, "schema:manage") ? "да" : "нет"}</li>
-          <li>Смена дизайна: {can(user.role, "design:manage") ? "да" : "нет"}</li>
-          <li>Управление пользователями: {can(user.role, "users:manage") ? "да" : "нет"}</li>
-          <li>Публикация: {can(user.role, "site:publish") ? "да" : "нет"}</li>
-        </ul>
-      </div>
+      {canCreate && (
+        <section className="rounded-lg border border-border p-4">
+          <h2 className="mb-3 font-medium">Новый сайт</h2>
+          <CreateSiteForm />
+        </section>
+      )}
 
-      <p className="text-sm text-muted-foreground">
-        Управление сайтами и редактор блоков появятся на следующих этапах.
-      </p>
+      <section className="space-y-3">
+        {sites.length === 0 ? (
+          <p className="text-sm text-muted-foreground">
+            {canCreate
+              ? "Пока нет сайтов. Создайте первый выше."
+              : "Сайтов пока нет. Их создаёт администратор."}
+          </p>
+        ) : (
+          <div className="divide-y divide-border rounded-lg border border-border">
+            {sites.map((site) => (
+              <div
+                key={site.id}
+                className="flex items-center justify-between gap-4 px-4 py-3"
+              >
+                <div className="min-w-0">
+                  <p className="truncate font-medium">{site.name}</p>
+                  <p className="truncate text-sm text-muted-foreground">
+                    {site.subdomain} ·{" "}
+                    {site.status === "published" ? "опубликован" : "черновик"}
+                  </p>
+                </div>
+                <Button render={<Link href={`/editor/${site.id}`} />} size="sm">
+                  Открыть редактор
+                </Button>
+              </div>
+            ))}
+          </div>
+        )}
+      </section>
     </div>
   );
 }
