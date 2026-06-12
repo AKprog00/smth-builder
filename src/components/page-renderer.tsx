@@ -1,5 +1,6 @@
 import { blockViews } from "@/blocks/registry";
 import { DesignScope } from "@/components/design-scope";
+import { SiteProvider } from "@/components/site-context";
 import type { PageContent, SiteDesign } from "@/lib/types";
 
 /**
@@ -10,17 +11,23 @@ import type { PageContent, SiteDesign } from "@/lib/types";
 export function PageRenderer({
   content,
   design,
+  siteId = null,
 }: {
   content: PageContent;
   design: SiteDesign;
+  siteId?: string | null;
 }) {
   return (
-    <DesignScope design={design} className="min-h-screen bg-background text-foreground">
-      {content.content.map((node, i) => {
-        const View = blockViews[node.type];
-        if (!View) return null;
-        return <View key={(node.props?.id as string) ?? `${node.type}-${i}`} {...node.props} />;
-      })}
-    </DesignScope>
+    <SiteProvider siteId={siteId}>
+      <DesignScope design={design} className="min-h-screen bg-background text-foreground">
+        {content.content.map((node, i) => {
+          const View = blockViews[node.type];
+          if (!View) return null;
+          return (
+            <View key={(node.props?.id as string) ?? `${node.type}-${i}`} {...node.props} />
+          );
+        })}
+      </DesignScope>
+    </SiteProvider>
   );
 }

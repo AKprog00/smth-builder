@@ -26,5 +26,11 @@ export default async function PublicSitePage({
   const data = await getPublishedSiteBySubdomain(subdomain);
   if (!data) notFound();
 
-  return <PageRenderer content={data.content} design={data.site.design} />;
+  return (
+    <PageRenderer
+      content={data.content}
+      design={data.site.design}
+      siteId={data.site.id}
+    />
+  );
 }

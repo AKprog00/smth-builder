@@ -132,6 +132,18 @@ export const pages = pgTable(
   (page) => [uniqueIndex("pages_site_path_idx").on(page.siteId, page.path)],
 );
 
+/** Заявки из блока «Форма обратной связи» (ТЗ §5). */
+export const leads = pgTable("leads", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  siteId: uuid("site_id")
+    .notNull()
+    .references(() => sites.id, { onDelete: "cascade" }),
+  name: text("name").notNull(),
+  email: text("email").notNull(),
+  message: text("message").notNull(),
+  createdAt: timestamp("created_at", { mode: "date" }).notNull().defaultNow(),
+});
+
 /** Загруженные изображения: метаданные + ссылка на файл в хранилище. */
 export const media = pgTable("media", {
   id: uuid("id").primaryKey().defaultRandom(),
@@ -163,6 +175,11 @@ export const sitesRelations = relations(sites, ({ one, many }) => ({
   owner: one(users, { fields: [sites.ownerId], references: [users.id] }),
   pages: many(pages),
   media: many(media),
+  leads: many(leads),
+}));
+
+export const leadsRelations = relations(leads, ({ one }) => ({
+  site: one(sites, { fields: [leads.siteId], references: [sites.id] }),
 }));
 
 export const pagesRelations = relations(pages, ({ one }) => ({
@@ -180,4 +197,5 @@ export type NewSite = typeof sites.$inferInsert;
 export type Page = typeof pages.$inferSelect;
 export type NewPage = typeof pages.$inferInsert;
 export type Media = typeof media.$inferSelect;
+export type Lead = typeof leads.$inferSelect;
 export type UserRole = (typeof userRole.enumValues)[number];

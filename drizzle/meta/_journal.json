@@ -8,6 +8,13 @@
       "when": 1781248244775,
       "tag": "0000_long_the_stranger",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1781254621019,
+      "tag": "0001_fearless_winter_soldier",
+      "breakpoints": true
     }
   ]
 }

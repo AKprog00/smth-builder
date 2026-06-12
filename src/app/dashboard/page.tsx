@@ -76,9 +76,18 @@ export default async function DashboardPage() {
                     Предпросмотр
                   </Button>
                   {can(user.role, "content:edit") && (
-                    <Button render={<Link href={`/editor/${site.id}`} />} size="sm">
-                      Редактор
-                    </Button>
+                    <>
+                      <Button
+                        render={<Link href={`/dashboard/sites/${site.id}/leads`} />}
+                        size="sm"
+                        variant="outline"
+                      >
+                        Заявки
+                      </Button>
+                      <Button render={<Link href={`/editor/${site.id}`} />} size="sm">
+                        Редактор
+                      </Button>
+                    </>
                   )}
                 </div>
               </div>

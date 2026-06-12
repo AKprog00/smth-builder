@@ -34,7 +34,7 @@ export default async function PreviewPage({
           Закрыть
         </Link>
       </div>
-      <PageRenderer content={home.content} design={site.design} />
+      <PageRenderer content={home.content} design={site.design} siteId={site.id} />
     </>
   );
 }
