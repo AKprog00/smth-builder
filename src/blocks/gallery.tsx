@@ -1,5 +1,4 @@
 /* eslint-disable @next/next/no-img-element */
-import { WIDTH_FIELD_OPTIONS } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 import type { BlockDefinition } from "./types";
@@ -86,12 +85,10 @@ export const galleryBlock: BlockDefinition = {
         },
         defaultItemProps: { url: "", alt: "", caption: "" },
       },
-      width: { type: "select", label: "Ширина", options: WIDTH_FIELD_OPTIONS },
     },
     defaultProps: {
       layout: "grid",
       columns: 3,
-      width: "full",
       images: [
         { url: "", alt: "", caption: "Подпись 1" },
         { url: "", alt: "", caption: "Подпись 2" },

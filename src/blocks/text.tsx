@@ -1,4 +1,3 @@
-import { WIDTH_FIELD_OPTIONS } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 import type { BlockDefinition } from "./types";
@@ -49,14 +48,12 @@ export const textBlock: BlockDefinition = {
           { label: "По центру", value: "center" },
         ],
       },
-      width: { type: "select", label: "Ширина", options: WIDTH_FIELD_OPTIONS },
     },
     defaultProps: {
       heading: "Заголовок раздела",
       content:
         "Первый абзац описания. Расскажите о продукте простыми словами.\n\nВторой абзац с дополнительными деталями.",
       align: "left",
-      width: "full",
     },
     render: (props) => <TextView {...(props as unknown as TextProps)} />,
   },
