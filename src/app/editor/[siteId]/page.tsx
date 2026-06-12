@@ -23,10 +23,12 @@ export default async function EditorPage({
     <div className="h-screen">
       <PageEditor
         pageId={page.id}
+        siteId={site.id}
         siteName={site.name}
         initialData={page.content as unknown as Data}
         design={site.design}
         canManageSchema={can(user.role, "schema:manage")}
+        canPublish={can(user.role, "site:publish")}
       />
     </div>
   );
