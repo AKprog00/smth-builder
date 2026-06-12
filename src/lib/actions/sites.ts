@@ -64,11 +64,12 @@ export async function createSite(_prev: { error?: string } | undefined, formData
 }
 
 /**
- * Список сайтов для дашборда. MVP: админ и редактор видят все сайты
- * (нет таблицы участников — это roadmap), остальные — ничего.
+ * Список сайтов для дашборда. MVP: все роли видят все сайты (нет таблицы
+ * участников — это roadmap). Действия с сайтами ограничены правами роли:
+ * viewer видит список только для предпросмотра.
  */
 export async function listSites(role: UserRole) {
-  if (!can(role, "content:edit")) return [];
+  if (!can(role, "site:preview")) return [];
   return db.query.sites.findMany({
     orderBy: (s, { desc }) => desc(s.createdAt),
   });

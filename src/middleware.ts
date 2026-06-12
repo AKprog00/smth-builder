@@ -36,7 +36,9 @@ export default auth((req) => {
   const isLoggedIn = !!user;
   const { pathname } = nextUrl;
   const isProtected =
-    pathname.startsWith("/dashboard") || pathname.startsWith("/editor");
+    pathname.startsWith("/dashboard") ||
+    pathname.startsWith("/editor") ||
+    pathname.startsWith("/preview");
 
   if (isProtected && !isLoggedIn) {
     const url = new URL("/login", nextUrl.origin);
