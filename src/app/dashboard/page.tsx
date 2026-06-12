@@ -52,12 +52,18 @@ export default async function DashboardPage() {
                   </p>
                 </div>
                 <div className="flex shrink-0 items-center gap-2">
+                  {site.status === "published" && (
+                    <a
+                      href={`/s/${site.subdomain}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-sm text-primary underline-offset-4 hover:underline"
+                    >
+                      Открыть сайт ↗
+                    </a>
+                  )}
                   {canPublish && (
-                    <SitePublishControls
-                      siteId={site.id}
-                      subdomain={site.subdomain}
-                      status={site.status}
-                    />
+                    <SitePublishControls siteId={site.id} status={site.status} />
                   )}
                   {canDesign && (
                     <Button
