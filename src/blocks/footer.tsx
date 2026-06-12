@@ -71,6 +71,7 @@ export const footerBlock: BlockDefinition = {
   type: "Footer",
   label: "Footer — подвал",
   category: "layout",
+  view: FooterView,
   config: {
     label: "Footer — подвал",
     fields: {

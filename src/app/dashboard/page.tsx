@@ -4,6 +4,7 @@ import { listSites } from "@/lib/actions/sites";
 import { getCurrentUser } from "@/lib/auth-guards";
 import { can } from "@/lib/rbac";
 import { CreateSiteForm } from "@/components/create-site-form";
+import { SitePublishControls } from "@/components/site-publish-controls";
 import { Button } from "@/components/ui/button";
 
 export default async function DashboardPage() {
@@ -11,6 +12,7 @@ export default async function DashboardPage() {
   const sites = await listSites(user.role);
   const canCreate = can(user.role, "schema:manage");
   const canDesign = can(user.role, "design:manage");
+  const canPublish = can(user.role, "site:publish");
 
   return (
     <div className="mx-auto max-w-3xl space-y-8">
@@ -49,7 +51,14 @@ export default async function DashboardPage() {
                     {site.status === "published" ? "опубликован" : "черновик"}
                   </p>
                 </div>
-                <div className="flex shrink-0 gap-2">
+                <div className="flex shrink-0 items-center gap-2">
+                  {canPublish && (
+                    <SitePublishControls
+                      siteId={site.id}
+                      subdomain={site.subdomain}
+                      status={site.status}
+                    />
+                  )}
                   {canDesign && (
                     <Button
                       render={<Link href={`/dashboard/sites/${site.id}/design`} />}

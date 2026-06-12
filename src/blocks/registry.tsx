@@ -32,6 +32,11 @@ function buildCategories() {
   return categories;
 }
 
+/** Карта тип блока → презентационный компонент (для публичного рендера). */
+export const blockViews = Object.fromEntries(
+  blocks.map((b) => [b.type, b.view]),
+);
+
 /** Единая конфигурация Puck — общая для редактора и рендера. */
 export const puckConfig: Config = {
   components: Object.fromEntries(blocks.map((b) => [b.type, b.config])),

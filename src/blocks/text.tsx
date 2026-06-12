@@ -34,6 +34,7 @@ export const textBlock: BlockDefinition = {
   type: "Text",
   label: "Текст",
   category: "content",
+  view: TextView,
   config: {
     label: "Текст",
     fields: {

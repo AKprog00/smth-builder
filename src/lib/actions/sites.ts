@@ -85,3 +85,21 @@ export async function getHomePage(siteId: string) {
     where: and(eq(pages.siteId, siteId), eq(pages.path, "/")),
   });
 }
+
+/**
+ * Опубликованный сайт по поддомену + опубликованный снимок главной.
+ * Используется публичным рендером. Возвращает null, если не опубликован.
+ */
+export async function getPublishedSiteBySubdomain(subdomain: string) {
+  const site = await db.query.sites.findFirst({
+    where: and(eq(sites.subdomain, subdomain), eq(sites.status, "published")),
+  });
+  if (!site) return null;
+
+  const home = await db.query.pages.findFirst({
+    where: and(eq(pages.siteId, site.id), eq(pages.path, "/")),
+  });
+  if (!home?.publishedContent) return null;
+
+  return { site, content: home.publishedContent };
+}

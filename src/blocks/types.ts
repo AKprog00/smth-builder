@@ -1,4 +1,5 @@
 import type { ComponentConfig } from "@measured/puck";
+import type { ComponentType } from "react";
 
 /**
  * Единый контракт блока (ТЗ §9). Новый блок добавляется одним объектом
@@ -16,6 +17,9 @@ export type BlockDefinition = {
   /** Конфигурация Puck: поля + дефолты + render. */
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   config: ComponentConfig<any>;
+  /** Презентационный компонент для лёгкого публичного рендера (без Puck). */
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  view: ComponentType<any>;
 };
 
 export const CATEGORY_LABELS: Record<BlockCategory, string> = {

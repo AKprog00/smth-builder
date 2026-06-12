@@ -60,6 +60,7 @@ export const galleryBlock: BlockDefinition = {
   type: "Gallery",
   label: "Изображение / Галерея",
   category: "media",
+  view: GalleryView,
   config: {
     label: "Изображение / Галерея",
     fields: {

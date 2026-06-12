@@ -71,6 +71,7 @@ export const heroBlock: BlockDefinition = {
   type: "Hero",
   label: "Hero — первый экран",
   category: "layout",
+  view: HeroView,
   config: {
     label: "Hero — первый экран",
     fields: {
