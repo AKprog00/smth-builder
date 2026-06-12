@@ -1,36 +1,142 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# smth. — модульный конструктор лендингов
 
-## Getting Started
+Веб-платформа, на которой пользователь без навыков программирования собирает лендинги
+и сайты-визитки из готовых блоков методом drag-and-drop, настраивает дизайн (цветовые
+темы и стилистику) и публикует результат.
 
-First, run the development server:
+**Ключевой принцип:** страница хранится не как HTML, а как **JSON-дерево блоков**.
+Редактор правит JSON, а лёгкий публичный рендер превращает JSON в быструю статическую
+страницу — без рантайма редактора.
+
+## Стек
+
+- **Next.js 16** (App Router, TypeScript, Turbopack)
+- **Puck** (`@measured/puck`) — визуальный drag-and-drop редактор
+- **PostgreSQL** + **Drizzle ORM** (дерево страниц — в JSONB)
+- **Tailwind CSS v4** + дизайн-токены на CSS-переменных
+- **shadcn/ui** — UI дашборда
+- **Auth.js (NextAuth v5)** — аутентификация + RBAC (3 роли)
+
+## Возможности (MVP)
+
+- Редактор блоков drag-and-drop (12 блоков: Hero, Text, Image/Gallery, Footer,
+  Header, Features, CTA, Форма, Отзывы, FAQ, Spacer, Divider)
+- Реестр блоков по единому контракту — новый блок добавляется одной записью
+- 6 цветовых тем + 3 пресета стилистики + ручная палитра (дизайн-токены)
+- Роли: **Админ** (всё), **Редактор** (контент), **Предпросмотр** (только просмотр);
+  права проверяются и на UI, и на сервере
+- Публикация со снимком + публичный рендер по поддомену (мультитенантность)
+- Режим предпросмотра «как посетитель» (черновик без панелей редактора)
+- Сбор заявок из формы обратной связи
+
+## Локальный запуск
+
+Требуется Node.js 20+ и доступ к PostgreSQL (проще всего — бесплатный Neon).
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+# 1. Установить зависимости
+npm install
+
+# 2. Настроить окружение
+cp .env.example .env
+#   укажите DATABASE_URL (Neon/Supabase) и сгенерируйте секрет:
+npx auth secret        # запишет AUTH_SECRET в .env
+
+# 3. Применить миграции к БД
+npm run db:migrate
+
+# 4. Создать администратора
+npm run db:seed
+#   по умолчанию: admin@smth.local / admin12345
+#   (переопределяется через SEED_ADMIN_EMAIL / SEED_ADMIN_PASSWORD)
+
+# 5. Запустить dev-сервер
+npm run dev          # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### Переменные окружения
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| Переменная | Назначение |
+|------------|-----------|
+| `DATABASE_URL` | Строка подключения к PostgreSQL (`?sslmode=require`) |
+| `AUTH_SECRET` | Секрет Auth.js (`npx auth secret`) |
+| `AUTH_TRUST_HOST` | `true` для dev и деплоя за прокси |
+| `NEXT_PUBLIC_ROOT_DOMAIN` | Корневой домен поддоменов (dev: `localhost:3000`) |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+### npm-скрипты
 
-## Learn More
+| Скрипт | Действие |
+|--------|----------|
+| `npm run dev` | Dev-сервер |
+| `npm run build` / `start` | Прод-сборка / запуск |
+| `npm run db:generate` | Сгенерировать миграцию из схемы |
+| `npm run db:migrate` | Применить миграции |
+| `npm run db:studio` | Drizzle Studio (просмотр БД) |
+| `npm run db:seed` | Создать/обновить администратора |
 
-To learn more about Next.js, take a look at the following resources:
+## Архитектура
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```
+src/
+  app/
+    (маркетинг) /, /login, /register
+    /dashboard            — список сайтов, пользователи, дизайн, заявки
+    /editor/[siteId]      — редактор Puck (full-screen, защищён)
+    /preview/[siteId]     — предпросмотр черновика «как посетитель»
+    /s/[subdomain]        — публичный рендер (сюда middleware переписывает поддомены)
+    /api/forms/[siteId]   — приём заявок формы
+  blocks/                 — блоки + реестр (единый контракт BlockDefinition)
+  components/             — UI, DesignScope, PageRenderer, PageEditor
+  db/                     — схема Drizzle, клиент, сидер
+  lib/                    — rbac, design-токены, auth-гарды, server actions, типы
+  auth.ts / auth.config.ts / middleware.ts — аутентификация и защита маршрутов
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- **Редактор и рендер** используют один формат данных (`PageContent`) и одни и те же
+  презентационные компоненты блоков.
+- **Дизайн-токены** применяются одинаково в редакторе и на сайте через `DesignScope`.
+- **Поддомены:** `middleware.ts` определяет `<sub>.<root>` и переписывает на `/s/<sub>`.
 
-## Deploy on Vercel
+## Деплой на бесплатные тарифы
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+### 1. PostgreSQL — Neon (free)
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+1. Зарегистрируйтесь на [neon.tech](https://neon.tech), создайте проект.
+2. Скопируйте connection string (с `?sslmode=require`) — это `DATABASE_URL`.
+3. Локально примените миграции на прод-БД: `DATABASE_URL=... npm run db:migrate`
+   и при необходимости `npm run db:seed`.
+
+### 2. Приложение — Vercel (Hobby, free)
+
+1. Запушьте репозиторий на GitHub (уже сделано: `AKprog00/smth-builder`).
+2. На [vercel.com](https://vercel.com) импортируйте репозиторий (фреймворк
+   определится как Next.js автоматически).
+3. В **Settings → Environment Variables** добавьте: `DATABASE_URL`, `AUTH_SECRET`,
+   `AUTH_TRUST_HOST=true`, `NEXT_PUBLIC_ROOT_DOMAIN` (ваш домен).
+4. Deploy.
+
+**Альтернатива:** Cloudflare Pages (free) с адаптером Next-on-Pages — порядок тот же,
+переменные окружения задаются в настройках проекта Pages.
+
+### 3. Поддомены (мультитенантность)
+
+1. Привяжите к проекту Vercel свой домен (например `smth.app`) и **wildcard**
+   `*.smth.app`.
+2. Установите `NEXT_PUBLIC_ROOT_DOMAIN=smth.app`.
+3. Опубликованный сайт будет доступен на `<поддомен>.smth.app`.
+   Локально работает `<поддомен>.localhost:3000` или путь `/s/<поддомен>`.
+
+### 4. Хранилище изображений (опционально, для загрузки медиа)
+
+Загрузка файлов в MVP не реализована (URL-поля у блоков). Под объектное хранилище
+зарезервированы переменные `STORAGE_*` в `.env.example` — подключается
+Cloudflare R2 или Supabase Storage (оба с free-tier) на следующем этапе.
+
+> Ничего не хардкодьте: все ключи и строки подключения — только через переменные окружения.
+
+## Вне рамок MVP (roadmap)
+
+Мультистраничность, кастомные домены, загрузка медиа, биллинг, маркетплейс шаблонов,
+а также AI-фичи (генерация текста/палитры/черновика страницы через вызов LLM-API).
+
+Подробный журнал разработки и история версий — в [`PROJECT.md`](./PROJECT.md).
