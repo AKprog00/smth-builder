@@ -111,7 +111,7 @@ export function PageEditor({
                 type="button"
                 onClick={save}
                 disabled={busy}
-                className="rounded-md border border-[var(--puck-color-grey-09)] px-3 py-1.5 text-sm font-medium hover:bg-[var(--puck-color-grey-11)] disabled:opacity-50"
+                className="rounded-md border border-neutral-300 bg-white px-3 py-1.5 text-sm font-medium text-neutral-800 hover:bg-neutral-100 disabled:opacity-50"
               >
                 Сохранить
               </button>
@@ -120,7 +120,7 @@ export function PageEditor({
                   type="button"
                   onClick={publish}
                   disabled={busy}
-                  className="rounded-md bg-[var(--puck-color-azure-05)] px-3 py-1.5 text-sm font-medium text-white hover:opacity-90 disabled:opacity-50"
+                  className="rounded-md bg-blue-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50"
                 >
                   Опубликовать
                 </button>
